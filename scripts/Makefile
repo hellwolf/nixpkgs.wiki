@@ -1,0 +1,37 @@
+-include config.local.mk
+ifndef WORK_BRANCH
+	$(error WORK_BRANCH is not set)
+endif
+ifndef UPSTREAM_BRANCH
+	$(error WORK_BRANCH is not set)
+endif
+ifndef LOCAL_CLONE_DEPTH
+	$(error LOCAL_CLONE_PATH is not set)
+endif
+LOCAL_CLONE_DEPTH ?= 5
+
+sync-remote:
+	git fetch origin -pP # --prune --prune-tags
+	git fetch upstream -pP
+	cd master && git rebase upstream/master
+	git branch | grep '^ ' | xargs -r git branch -D
+
+init-local-clone:
+	git clone --depth $(LOCAL_CLONE_DEPTH) file://$(PWD) $(LOCAL_CLONE_PATH)
+
+sync-local-clone:
+	cd $(LOCAL_CLONE_PATH) && \
+	git pull --depth $(LOCAL_CLONE_DEPTH) --rebase origin && \
+	{ git branch; du -sh .; git log; }
+
+# rebase interactively
+rbi:
+	cd $(WORK_BRANCH); git merge upstream/$(UPSTREAM_BRANCH)
+	cd $(WORK_BRANCH); git rebase -i upstream/$(UPSTREAM_BRANCH)
+
+gc:
+	git remote prune origin
+	git remote prune upstream
+	git gc
+
+.PHONY: sync-* init-* rbi
