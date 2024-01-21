@@ -18,7 +18,7 @@ sync-remote:
 
 sync-local-clone:
 	cd $(LOCAL_CLONE_PATH) && \
-	git pull --depth $(LOCAL_CLONE_DEPTH) --rebase origin && \
+	git pull --force --depth $(LOCAL_CLONE_DEPTH) --rebase origin && \
 	{ git branch; du -sh .; git log; }
 
 # rebase interactively
@@ -34,8 +34,10 @@ gc:
 init-workspace:
 	[ -d ".bare" ] || { \
 		git clone --origin upstream --bare https://github.com/NixOS/nixpkgs.git .bare; \
-		echo gitdir: ./.bare > .git; \
+		echo "gitdir: ./.bare" > .git; \
 	}
+	[ -d master ] || git worktree add master
+	[ -d $(WORK_BRANCH) ] || git worktree add -B $(WORK_BRANCH) $(WORK_BRANCH) $(UPSTREAM_BRANCH)
 
 init-local-clone:
 	[ -d "$(LOCAL_CLONE_PATH)" ] || \
