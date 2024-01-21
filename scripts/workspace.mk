@@ -1,12 +1,12 @@
--include config.local.mk
+include config.local.mk
 ifndef WORK_BRANCH
-	$(error WORK_BRANCH is not set)
+$(error WORK_BRANCH is not set)
 endif
 ifndef UPSTREAM_BRANCH
-	$(error WORK_BRANCH is not set)
+$(error WORK_BRANCH is not set)
 endif
-ifndef LOCAL_CLONE_DEPTH
-	$(error LOCAL_CLONE_PATH is not set)
+ifndef LOCAL_CLONE_PATH
+$(error LOCAL_CLONE_PATH is not set)
 endif
 LOCAL_CLONE_DEPTH ?= 5
 
@@ -17,7 +17,7 @@ sync-remote:
 	git branch | grep '^ ' | xargs -r git branch -D
 
 init-local-clone:
-	git clone --depth $(LOCAL_CLONE_DEPTH) file://$(PWD) $(LOCAL_CLONE_PATH)
+	git clone --depth $(LOCAL_CLONE_DEPTH) file://$(PWD)/$(WORK_BRANCH) $(LOCAL_CLONE_PATH)
 
 sync-local-clone:
 	cd $(LOCAL_CLONE_PATH) && \
@@ -34,4 +34,4 @@ gc:
 	git remote prune upstream
 	git gc
 
-.PHONY: sync-* init-* rbi
+.PHONY: sync-* init-* rbi gc
