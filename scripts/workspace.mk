@@ -10,13 +10,6 @@ $(error LOCAL_CLONE_PATH is not set)
 endif
 LOCAL_CLONE_DEPTH ?= 5
 
-init-workspace:
-	[ -d ".bare" ] || { git clone --bare https://github.com/NixOS/nixpkgs.git .bare; echo gitdir: ./.bare > .git; }
-
-init-local-clone:
-	[ -d "$(LOCAL_CLONE_PATH)" ] || \
-	git clone --depth $(LOCAL_CLONE_DEPTH) file://$(PWD)/$(WORK_BRANCH) $(LOCAL_CLONE_PATH)
-
 sync-remote:
 	git fetch origin -pP # --prune --prune-tags
 	git fetch upstream -pP
@@ -38,4 +31,14 @@ gc:
 	git remote prune upstream
 	git gc
 
-.PHONY: sync-* init-* rbi gc
+init-workspace:
+	[ -d ".bare" ] || { \
+		git clone --origin upstream --bare https://github.com/NixOS/nixpkgs.git .bare; \
+		echo gitdir: ./.bare > .git; \
+	}
+
+init-local-clone:
+	[ -d "$(LOCAL_CLONE_PATH)" ] || \
+	git clone --depth $(LOCAL_CLONE_DEPTH) file://$(PWD)/$(WORK_BRANCH) $(LOCAL_CLONE_PATH)
+
+.PHONY: sync-* rbi gc init-*
