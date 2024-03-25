@@ -3,6 +3,7 @@
 ```
 export NIXPKGS_ALLOW_UNFREE=1
 export b="nix build .#insync --impure"
+export e="gvem pkgs/by-name/in/insync/package.nix"
 ```
 **echidna**
 
