@@ -44,3 +44,8 @@ init-local-clone:
 	git clone --depth $(LOCAL_CLONE_DEPTH) file://$(PWD)/$(WORK_BRANCH) $(LOCAL_CLONE_PATH)
 
 .PHONY: sync-* rbi gc init-*
+
+live-installer:
+	cd $(WORK_BRANCH) && nix-build '<nixpkgs/nixos>' \
+		-A config.system.build.isoImage \
+		-I nixos-config=pkgs/desktops/gnome/installer.nix
