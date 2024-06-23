@@ -13,3 +13,13 @@ export bb="nix build --max-jobs 0 --builders @$HOME/.config/nix/machines --impur
 export b="$bb .#echidna"
 export e="gvem $PWD/pkgs/tools/security/echidna/default.nix"
 ```
+
+**hevm**
+
+```
+export NIXPKGS_ALLOW_BROKEN=1
+#export bb="nix build --max-jobs 0 --builders @$HOME/.config/nix/machines --impure"
+export bb="nix build --impure"
+export b="$bb .#haskellPackages.hevm"
+export e="gvem $PWD/pkgs/tools/security/echidna/default.nix"
+```
