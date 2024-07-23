@@ -14,12 +14,14 @@ sync-remote:
 	git fetch origin -pP # --prune --prune-tags
 	git fetch upstream -pP
 	cd master && git rebase upstream/master
+	cd $(UPSTREAM_BRANCH) && git rebase upstream/$(UPSTREAM_BRANCH)
 	git branch | grep '^ ' | xargs -r git branch -D
 
 sync-local-clone:
-	cd $(LOCAL_CLONE_PATH) && \
-	git pull --force --depth $(LOCAL_CLONE_DEPTH) --rebase origin && \
-	{ git branch; du -sh .; git log; }
+	set -ex && for i in $(UPSTREAM_CLONE_PATH) $(LOCAL_CLONE_PATH);do \
+		cd "$$i" && git pull --force --depth $(LOCAL_CLONE_DEPTH) --rebase origin && \
+		{ git branch; du -sh .; git log -1; } \
+	done
 
 # rebase interactively
 rbi:
@@ -37,11 +39,16 @@ init-workspace:
 		echo "gitdir: ./.bare" > .git; \
 	}
 	[ -d master ] || git worktree add master
+	[ -d $(UPSTREAM_BRANCH) ] || git worktree add $(UPSTREAM_BRANCH)
 	[ -d $(WORK_BRANCH) ] || git worktree add -B $(WORK_BRANCH) $(WORK_BRANCH) $(UPSTREAM_BRANCH)
 
 init-local-clone:
 	[ -d "$(LOCAL_CLONE_PATH)" ] || \
-	git clone --depth $(LOCAL_CLONE_DEPTH) file://$(PWD)/$(WORK_BRANCH) $(LOCAL_CLONE_PATH)
+		git clone --depth "$(LOCAL_CLONE_DEPTH)" \
+			"file://$(PWD)/$(WORK_BRANCH)" "$(LOCAL_CLONE_PATH)"
+	[ -d "$(UPSTREAM_CLONE_PATH)" ] || \
+		git clone --depth "$(LOCAL_CLONE_DEPTH)" \
+			"file://$(PWD)/$(UPSTREAM_BRANCH)" --branch "$(UPSTREAM_BRANCH)" "$(UPSTREAM_CLONE_PATH)"
 
 .PHONY: sync-* rbi gc init-*
 
