@@ -25,7 +25,7 @@ sync-local-clone:
 
 # rebase interactively
 rbi:
-	cd $(WORK_BRANCH); git merge upstream/$(UPSTREAM_BRANCH)
+	cd $(UPSTREAM_BRANCH); git merge upstream/$(UPSTREAM_BRANCH)
 	cd $(WORK_BRANCH); git rebase -i upstream/$(UPSTREAM_BRANCH)
 
 gc:
