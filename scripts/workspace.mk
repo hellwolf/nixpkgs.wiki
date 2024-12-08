@@ -19,7 +19,7 @@ sync-remote:
 
 sync-local-clone:
 	set -ex && for i in $(UPSTREAM_CLONE_PATH) $(LOCAL_CLONE_PATH);do \
-		cd "$$i" && git pull --force --depth $(LOCAL_CLONE_DEPTH) --rebase origin && \
+		cd "$$i" && git pull --depth $(LOCAL_CLONE_DEPTH) --rebase origin && \
 		{ git branch; du -sh .; git log -1; } \
 	done
 
