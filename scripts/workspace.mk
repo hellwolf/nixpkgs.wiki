@@ -18,8 +18,8 @@ sync-remote:
 	git branch | grep '^ ' | xargs -r git branch -D
 
 sync-local-clone:
-	set -ex && for i in $(UPSTREAM_CLONE_PATH) $(LOCAL_CLONE_PATH);do \
-		cd "$$i" && git pull --depth $(LOCAL_CLONE_DEPTH) --rebase origin && \
+	set -ex; for i in $(UPSTREAM_CLONE_PATH) $(LOCAL_CLONE_PATH); do \
+		cd "$$i" && git pull --force --depth $(LOCAL_CLONE_DEPTH) --rebase origin && \
 		{ git branch; du -sh .; git log -1; } \
 	done
 
@@ -29,9 +29,9 @@ rbi:
 	cd $(WORK_BRANCH); git rebase -i upstream/$(UPSTREAM_BRANCH)
 
 gc:
-	git remote prune origin
-	git remote prune upstream
-	git gc
+	du -sh .bare; git remote prune origin; git remote prune upstream; git gc; du -sh .bare
+	cd $(UPSTREAM_CLONE_PATH); du -sh .; git gc; du -sh .
+	cd $(LOCAL_CLONE_PATH); du -sh .; git gc; du -sh .
 
 init-workspace:
 	[ -d ".bare" ] || { \
